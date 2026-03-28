@@ -35,7 +35,25 @@ export default function Hero() {
       id="hero"
       className="relative h-screen flex flex-col items-start justify-end px-8 md:px-16 pb-16 overflow-hidden"
     >
-      {/* Background ambient glow */}
+      {/* Noise grain overlay */}
+      <div className="absolute inset-0 noise-overlay pointer-events-none" />
+
+      {/* Large background watermark */}
+      <motion.div
+        className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 3, delay: 0.6 }}
+      >
+        <motion.span
+          className="text-[clamp(12rem,36vw,34rem)] font-bold leading-none tracking-[-0.06em] text-white select-none"
+          style={{ opacity: 0.018, scale }}
+        >
+          MAKES
+        </motion.span>
+      </motion.div>
+
+      {/* Ambient radial glow */}
       <motion.div
         className="absolute inset-0 pointer-events-none"
         style={{ scale }}
@@ -46,16 +64,37 @@ export default function Hero() {
         <div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full pointer-events-none"
           style={{
-            background: 'radial-gradient(circle, rgba(255,255,255,0.025) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(255,255,255,0.022) 0%, transparent 70%)',
           }}
         />
+      </motion.div>
+
+      {/* Horizontal mid-divider */}
+      <motion.div
+        className="absolute left-8 md:left-16 right-8 md:right-16 h-px bg-[#111] pointer-events-none"
+        style={{ top: '50%' }}
+        initial={{ scaleX: 0, opacity: 0 }}
+        animate={{ scaleX: 1, opacity: 1 }}
+        transition={{ duration: 1.6, delay: 1.0, ease: [0.16, 1, 0.3, 1], originX: 0 }}
+      />
+
+      {/* Top-right year detail */}
+      <motion.div
+        className="absolute top-[calc(50%+12px)] right-8 md:right-16 pointer-events-none"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.6, duration: 0.8 }}
+      >
+        <span className="text-[#1C1C1C] text-[10px] font-mono tracking-[0.3em]">
+          2024 — 2026
+        </span>
       </motion.div>
 
       {/* Scroll-parallax text block */}
       <motion.div style={{ y: textY, opacity }} className="relative z-10 w-full">
         {/* Overline */}
         <motion.p
-          className="text-[#555] text-xs tracking-[0.3em] uppercase mb-8 font-medium"
+          className="text-[#444] text-[10px] tracking-[0.38em] uppercase mb-8 font-medium"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
@@ -75,7 +114,7 @@ export default function Hero() {
         {/* Subline row */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <motion.p
-            className="max-w-sm text-[#666] text-sm leading-relaxed font-light"
+            className="max-w-sm text-[#555] text-sm leading-relaxed font-light"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
@@ -93,8 +132,9 @@ export default function Hero() {
             <a
               href="#work"
               className="group flex items-center gap-3 text-white text-xs tracking-[0.15em] uppercase"
+              data-hover
             >
-              <span className="relative overflow-hidden h-px w-10 bg-white/30">
+              <span className="relative overflow-hidden h-px w-10 bg-white/20">
                 <span className="absolute inset-0 bg-white translate-x-[-101%] group-hover:translate-x-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
               </span>
               View Work
@@ -110,10 +150,10 @@ export default function Hero() {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.4, duration: 0.8 }}
       >
-        <span className="text-[#444] text-[10px] tracking-[0.2em] uppercase [writing-mode:vertical-lr]">Scroll</span>
+        <span className="text-[#333] text-[10px] tracking-[0.2em] uppercase [writing-mode:vertical-lr]">Scroll</span>
         <motion.div
-          className="w-px h-12 bg-gradient-to-b from-white/40 to-transparent"
-          animate={{ scaleY: [1, 0.5, 1], opacity: [0.4, 0.8, 0.4] }}
+          className="w-px h-12 bg-gradient-to-b from-white/30 to-transparent"
+          animate={{ scaleY: [1, 0.5, 1], opacity: [0.3, 0.7, 0.3] }}
           transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
         />
       </motion.div>
