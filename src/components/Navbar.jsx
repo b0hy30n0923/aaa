@@ -1,41 +1,50 @@
 import { useEffect, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
-const navLinks = ['Work', 'Studio', 'Process', 'Contact'];
+const navLinks = ['Work', 'Studio', 'Services', 'Contact'];
+const ease = [0.16, 1, 0.3, 1];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { scrollY } = useScroll();
 
   useEffect(() => {
-    const unsub = scrollY.on('change', (y) => setScrolled(y > 60));
-    return unsub;
-  }, [scrollY]);
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Lock body scroll when menu is open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [menuOpen]);
 
   return (
     <>
       <motion.nav
-        className="fixed top-0 left-0 right-0 z-50 px-8 md:px-16 py-6 flex items-center justify-between"
+        className="fixed top-0 left-0 right-0 z-50 px-6 md:px-12 lg:px-16 py-5 flex items-center justify-between"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 1, delay: 0.2, ease }}
       >
-        {/* Backdrop blur border on scroll */}
+        {/* Backdrop */}
         <motion.div
-          className="absolute inset-0 border-b border-white/5"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: scrolled ? 1 : 0 }}
-          transition={{ duration: 0.4 }}
-          style={{
-            background: scrolled ? 'rgba(0,0,0,0.85)' : 'transparent',
-            backdropFilter: scrolled ? 'blur(12px)' : 'none',
+          className="absolute inset-0 border-b border-white/[0.04]"
+          animate={{
+            backgroundColor: scrolled ? 'rgba(0,0,0,0.9)' : 'transparent',
+            backdropFilter: scrolled ? 'blur(20px)' : 'blur(0px)',
           }}
+          transition={{ duration: 0.5 }}
         />
 
         {/* Logo */}
-        <a href="#" className="relative z-10 text-white font-semibold tracking-[0.2em] uppercase text-sm">
-          Makes Studio
+        <a
+          href="#"
+          className="relative z-10 text-white font-semibold tracking-[0.25em] uppercase text-[11px]"
+          data-hover
+        >
+          Makes<span className="text-white/30 ml-1">Studio</span>
         </a>
 
         {/* Desktop Links */}
@@ -43,15 +52,17 @@ export default function Navbar() {
           {navLinks.map((link, i) => (
             <motion.li
               key={link}
-              initial={{ opacity: 0, y: -10 }}
+              initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.07, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ delay: 0.3 + i * 0.06, duration: 0.7, ease }}
             >
               <a
                 href={`#${link.toLowerCase()}`}
-                className="text-[#888] hover:text-white text-xs tracking-[0.15em] uppercase transition-colors duration-300"
+                className="relative text-white/40 hover:text-white text-[10px] tracking-[0.2em] uppercase transition-colors duration-500 group"
+                data-hover
               >
                 {link}
+                <span className="absolute -bottom-1 left-0 w-full h-px bg-white scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
               </a>
             </motion.li>
           ))}
@@ -60,67 +71,87 @@ export default function Navbar() {
         {/* CTA */}
         <motion.a
           href="#contact"
-          className="hidden md:flex relative z-10 text-xs tracking-[0.15em] uppercase border border-white/20 text-white px-5 py-2.5 hover:bg-white hover:text-black transition-all duration-300"
+          className="hidden md:flex relative z-10 text-[10px] tracking-[0.2em] uppercase border border-white/15 text-white/80 px-6 py-2.5 hover:bg-white hover:text-black transition-all duration-500"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.6 }}
+          transition={{ delay: 0.6, duration: 0.7 }}
+          data-hover
         >
           Let's Talk
         </motion.a>
 
         {/* Mobile Hamburger */}
         <button
-          className="relative z-10 md:hidden flex flex-col gap-1.5 p-1"
+          className="relative z-10 md:hidden flex flex-col gap-1.5 p-2"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Menu"
         >
           <motion.span
-            className="block w-6 h-px bg-white origin-center"
-            animate={menuOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
-            transition={{ duration: 0.3 }}
+            className="block w-5 h-px bg-white origin-center"
+            animate={menuOpen ? { rotate: 45, y: 4 } : { rotate: 0, y: 0 }}
+            transition={{ duration: 0.4, ease }}
           />
           <motion.span
-            className="block w-6 h-px bg-white origin-center"
+            className="block w-5 h-px bg-white origin-center"
             animate={menuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
             transition={{ duration: 0.3 }}
           />
           <motion.span
-            className="block w-6 h-px bg-white origin-center"
-            animate={menuOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }}
-            transition={{ duration: 0.3 }}
+            className="block w-5 h-px bg-white origin-center"
+            animate={menuOpen ? { rotate: -45, y: -4 } : { rotate: 0, y: 0 }}
+            transition={{ duration: 0.4, ease }}
           />
         </button>
       </motion.nav>
 
-      {/* Mobile Menu */}
-      <motion.div
-        className="fixed inset-0 z-40 bg-black flex flex-col items-center justify-center md:hidden"
-        initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
-        animate={menuOpen
-          ? { opacity: 1, clipPath: 'inset(0 0 0% 0)' }
-          : { opacity: 0, clipPath: 'inset(0 0 100% 0)' }
-        }
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <ul className="flex flex-col items-center gap-8">
-          {navLinks.map((link, i) => (
-            <motion.li
-              key={link}
-              initial={{ opacity: 0, y: 20 }}
-              animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-              transition={{ delay: menuOpen ? 0.1 + i * 0.07 : 0, duration: 0.5 }}
+      {/* Full-screen Mobile Menu */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="fixed inset-0 z-40 bg-black flex flex-col items-center justify-center md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5, ease }}
+          >
+            <ul className="flex flex-col items-center gap-10">
+              {navLinks.map((link, i) => (
+                <div key={link} className="overflow-hidden">
+                  <motion.li
+                    initial={{ y: '100%', opacity: 0 }}
+                    animate={{ y: '0%', opacity: 1 }}
+                    exit={{ y: '-100%', opacity: 0 }}
+                    transition={{ delay: 0.05 + i * 0.06, duration: 0.7, ease }}
+                  >
+                    <a
+                      href={`#${link.toLowerCase()}`}
+                      onClick={() => setMenuOpen(false)}
+                      className="text-5xl font-extralight text-white tracking-[0.1em] uppercase"
+                      data-hover
+                    >
+                      {link}
+                    </a>
+                  </motion.li>
+                </div>
+              ))}
+            </ul>
+
+            <motion.div
+              className="absolute bottom-12 flex flex-col items-center gap-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.4, duration: 0.6 }}
             >
               <a
-                href={`#${link.toLowerCase()}`}
-                onClick={() => setMenuOpen(false)}
-                className="text-4xl font-light text-white tracking-widest uppercase"
+                href="mailto:hello@makesstudio.co"
+                className="text-white/30 text-[10px] tracking-[0.2em] uppercase"
               >
-                {link}
+                hello@makesstudio.co
               </a>
-            </motion.li>
-          ))}
-        </ul>
-      </motion.div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

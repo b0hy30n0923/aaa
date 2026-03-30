@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useInView } from 'framer-motion';
+import { motion, useInView, useScroll, useTransform } from 'framer-motion';
+
+const ease = [0.16, 1, 0.3, 1];
 
 const projects = [
   {
@@ -8,10 +10,11 @@ const projects = [
     category: 'Brand Identity',
     year: '2024',
     index: '01',
-    size: 'large',
-    description: 'A complete visual identity system for a luxury fashion collective.',
-    color: '#0D0D0D',
+    span: 'col-span-1 md:col-span-7',
+    height: 'h-[400px] md:h-[560px]',
+    description: 'A complete visual identity system for a luxury fashion collective redefining modern elegance.',
     accent: '#C8A97E',
+    bg: '#0C0B09',
   },
   {
     id: 2,
@@ -19,10 +22,11 @@ const projects = [
     category: 'Web Experience',
     year: '2024',
     index: '02',
-    size: 'small',
-    description: 'Immersive portfolio for a Scandinavian architecture firm.',
-    color: '#0A0A0A',
+    span: 'col-span-1 md:col-span-5',
+    height: 'h-[400px] md:h-[560px]',
+    description: 'Immersive digital portfolio for a Scandinavian architecture firm.',
     accent: '#8B9EB7',
+    bg: '#090B0D',
   },
   {
     id: 3,
@@ -30,10 +34,11 @@ const projects = [
     category: 'Motion & Digital',
     year: '2023',
     index: '03',
-    size: 'small',
-    description: 'Festival campaign for an independent film production house.',
-    color: '#080808',
+    span: 'col-span-1 md:col-span-5',
+    height: 'h-[400px] md:h-[480px]',
+    description: 'Festival campaign and digital presence for an independent film production house.',
     accent: '#B07777',
+    bg: '#0D0909',
   },
   {
     id: 4,
@@ -41,138 +46,156 @@ const projects = [
     category: 'Editorial Design',
     year: '2023',
     index: '04',
-    size: 'large',
-    description: 'Digital-first editorial design system for a culture publication.',
-    color: '#0C0C0C',
+    span: 'col-span-1 md:col-span-7',
+    height: 'h-[400px] md:h-[480px]',
+    description: 'Digital-first editorial design system for a global culture publication.',
     accent: '#7DAA8E',
+    bg: '#090D0A',
   },
   {
     id: 5,
     title: 'Drift Spirits',
     category: 'Packaging & Brand',
-    year: '2023',
+    year: '2024',
     index: '05',
-    size: 'small',
-    description: 'Premium packaging and brand world for a craft spirits label.',
-    color: '#0B0B0B',
+    span: 'col-span-1 md:col-span-12',
+    height: 'h-[350px] md:h-[420px]',
+    description: 'Premium packaging and brand world for an artisan craft spirits label.',
     accent: '#A08EC1',
+    bg: '#0B090D',
   },
 ];
 
 function ProjectCard({ project, index }) {
   const [isHovered, setIsHovered] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
   const cardRef = useRef(null);
-  const inView = useInView(cardRef, { once: true, margin: '-80px' });
+  const inView = useInView(cardRef, { once: true, margin: '-100px' });
 
   const handleMouseMove = (e) => {
     const rect = cardRef.current?.getBoundingClientRect();
     if (!rect) return;
     setMousePos({
-      x: ((e.clientX - rect.left) / rect.width - 0.5) * 20,
-      y: ((e.clientY - rect.top) / rect.height - 0.5) * 20,
+      x: (e.clientX - rect.left) / rect.width,
+      y: (e.clientY - rect.top) / rect.height,
     });
   };
-
-  const isLarge = project.size === 'large';
 
   return (
     <motion.article
       ref={cardRef}
-      className={`relative overflow-hidden cursor-none group border border-[#1A1A1A] ${
-        isLarge ? 'md:col-span-2' : 'md:col-span-1'
-      }`}
-      initial={{ opacity: 0, y: 60 }}
+      className={`relative overflow-hidden cursor-none group ${project.span}`}
+      initial={{ opacity: 0, y: 80 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.9, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 1, delay: index * 0.12, ease }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onMouseMove={handleMouseMove}
       data-hover
     >
-      {/* Card body */}
       <div
-        className="relative h-[320px] md:h-[440px] overflow-hidden flex flex-col justify-between p-8"
-        style={{ background: project.color }}
+        className={`relative ${project.height} overflow-hidden flex flex-col justify-between p-6 md:p-8 border border-white/[0.04] transition-[border-color] duration-700`}
+        style={{
+          background: project.bg,
+          borderColor: isHovered ? 'rgba(255,255,255,0.08)' : undefined,
+        }}
       >
-        {/* Subtle gradient mesh */}
+        {/* Radial hover glow */}
         <motion.div
           className="absolute inset-0 pointer-events-none"
-          animate={isHovered ? { opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: 0.6 }}
+          animate={{ opacity: isHovered ? 1 : 0 }}
+          transition={{ duration: 0.8 }}
           style={{
-            background: `radial-gradient(ellipse at ${50 + mousePos.x}% ${50 + mousePos.y}%, ${project.accent}15 0%, transparent 60%)`,
+            background: `radial-gradient(600px circle at ${mousePos.x * 100}% ${mousePos.y * 100}%, ${project.accent}08 0%, transparent 60%)`,
           }}
         />
 
-        {/* Noise texture overlay */}
+        {/* Edge highlight on hover */}
+        <motion.div
+          className="absolute top-0 left-0 right-0 h-px"
+          style={{ background: `linear-gradient(90deg, transparent, ${project.accent}30, transparent)` }}
+          animate={{ opacity: isHovered ? 1 : 0 }}
+          transition={{ duration: 0.5 }}
+        />
+
+        {/* Noise texture */}
         <div
-          className="absolute inset-0 opacity-[0.03] pointer-events-none"
+          className="absolute inset-0 opacity-[0.025] pointer-events-none"
           style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E")`,
-            backgroundSize: '200px 200px',
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+            backgroundSize: '200px',
           }}
         />
 
         {/* Top row */}
         <div className="relative z-10 flex items-start justify-between">
-          <span className="text-[#444] text-xs tracking-[0.2em] font-mono">{project.index}</span>
+          <div className="flex items-center gap-3">
+            <span className="text-white/15 text-[10px] tracking-[0.2em] font-mono">{project.index}</span>
+            <span className="w-4 h-px bg-white/10" />
+            <span className="text-white/20 text-[9px] tracking-[0.2em] uppercase">{project.year}</span>
+          </div>
           <motion.div
-            className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center"
-            animate={isHovered ? { scale: 1.2, borderColor: 'rgba(255,255,255,0.4)' } : { scale: 1 }}
-            transition={{ duration: 0.4 }}
+            className="w-9 h-9 rounded-full border border-white/[0.08] flex items-center justify-center"
+            animate={isHovered
+              ? { scale: 1.15, borderColor: 'rgba(255,255,255,0.25)', rotate: 0 }
+              : { scale: 1, borderColor: 'rgba(255,255,255,0.08)', rotate: 0 }
+            }
+            transition={{ duration: 0.5, ease }}
           >
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-              <path d="M1 9L9 1M9 1H1M9 1V9" stroke="white" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <motion.svg
+              width="10" height="10" viewBox="0 0 10 10" fill="none"
+              animate={isHovered ? { x: 1, y: -1 } : { x: 0, y: 0 }}
+              transition={{ duration: 0.4, ease }}
+            >
+              <path d="M1 9L9 1M9 1H3M9 1V7" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" opacity={isHovered ? 0.8 : 0.3} />
+            </motion.svg>
           </motion.div>
         </div>
 
-        {/* Accent stripe */}
-        <motion.div
-          className="absolute bottom-0 left-0 h-0.5"
-          style={{ background: project.accent }}
-          initial={{ width: '0%' }}
-          animate={isHovered ? { width: '100%' } : { width: '0%' }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        />
-
-        {/* Project info */}
+        {/* Bottom content */}
         <div className="relative z-10">
           <motion.div
-            animate={isHovered ? { y: -4 } : { y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            animate={isHovered ? { y: -8 } : { y: 0 }}
+            transition={{ duration: 0.6, ease }}
           >
-            <p className="text-[#555] text-[10px] tracking-[0.25em] uppercase mb-3 font-medium">
-              {project.category} — {project.year}
+            <p className="text-white/20 text-[9px] tracking-[0.3em] uppercase mb-3 font-medium">
+              {project.category}
             </p>
-            <h3 className="text-white text-2xl md:text-3xl font-light tracking-[-0.02em] leading-tight mb-3">
+            <h3 className="text-white text-xl md:text-3xl lg:text-4xl font-extralight tracking-[-0.03em] leading-tight mb-3">
               {project.title}
             </h3>
             <motion.p
-              className="text-[#555] text-xs leading-relaxed max-w-xs"
-              initial={{ opacity: 0, y: 8 }}
-              animate={isHovered ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-              transition={{ duration: 0.4, delay: 0.05 }}
+              className="text-white/20 text-[11px] leading-[1.7] max-w-sm font-light"
+              animate={isHovered ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+              transition={{ duration: 0.5, delay: 0.05 }}
             >
               {project.description}
             </motion.p>
           </motion.div>
         </div>
+
+        {/* Bottom accent line */}
+        <motion.div
+          className="absolute bottom-0 left-0 h-[2px]"
+          style={{ background: `linear-gradient(90deg, ${project.accent}, transparent)` }}
+          initial={{ width: '0%' }}
+          animate={isHovered ? { width: '100%' } : { width: '0%' }}
+          transition={{ duration: 0.8, ease }}
+        />
       </div>
     </motion.article>
   );
 }
 
-function SectionTitle({ children }) {
+function RevealHeading({ children }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
   return (
     <div ref={ref} className="overflow-hidden">
       <motion.div
-        initial={{ y: '100%' }}
-        animate={inView ? { y: '0%' } : {}}
-        transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ y: '110%', rotate: 2 }}
+        animate={inView ? { y: '0%', rotate: 0 } : {}}
+        transition={{ duration: 1.1, ease }}
       >
         {children}
       </motion.div>
@@ -182,73 +205,70 @@ function SectionTitle({ children }) {
 
 export default function ProjectGallery() {
   const sectionRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-
-  const y = useTransform(scrollYProgress, [0, 1], ['-3%', '3%']);
 
   return (
-    <section id="work" ref={sectionRef} className="bg-black py-32 px-8 md:px-16">
+    <section id="work" ref={sectionRef} className="bg-black pt-24 md:pt-32 pb-20 md:pb-32 px-6 md:px-12 lg:px-16">
       {/* Section header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 md:mb-24 gap-6">
         <div>
-          <motion.p
-            className="text-[#444] text-xs tracking-[0.3em] uppercase mb-4 font-medium"
+          <motion.div
+            className="flex items-center gap-3 mb-5"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            Selected Work
-          </motion.p>
-          <SectionTitle>
-            <h2 className="text-[clamp(2.5rem,6vw,6rem)] font-light leading-none tracking-[-0.04em] text-white">
+            <span className="w-6 h-px bg-white/15" />
+            <p className="text-white/25 text-[10px] tracking-[0.35em] uppercase font-medium">
+              Selected Work
+            </p>
+          </motion.div>
+          <RevealHeading>
+            <h2 className="text-[clamp(2.5rem,7vw,7rem)] font-extralight leading-[0.9] tracking-[-0.05em] text-white">
               Projects
             </h2>
-          </SectionTitle>
+          </RevealHeading>
         </div>
 
         <motion.div
-          className="flex items-center gap-2 text-[#444] text-xs tracking-[0.1em]"
+          className="flex items-center gap-3 text-white/15 text-[10px] tracking-[0.15em]"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.3 }}
         >
           <span className="font-mono">{String(projects.length).padStart(2, '0')}</span>
-          <span className="w-8 h-px bg-[#333]" />
-          <span>Projects</span>
+          <span className="w-6 h-px bg-white/10" />
+          <span className="uppercase">Selected</span>
         </motion.div>
       </div>
 
-      {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[#111]">
+      {/* Asymmetric grid */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
         {projects.map((project, i) => (
           <ProjectCard key={project.id} project={project} index={i} />
         ))}
       </div>
 
-      {/* CTA row */}
+      {/* CTA */}
       <motion.div
-        className="mt-20 flex justify-center"
+        className="mt-20 md:mt-28 flex justify-center"
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.9, ease }}
       >
         <a
           href="#contact"
-          className="group flex items-center gap-4 border border-white/10 text-white px-8 py-4 text-xs tracking-[0.2em] uppercase hover:bg-white hover:text-black transition-all duration-500"
+          className="group inline-flex items-center gap-5 border border-white/[0.08] text-white/60 hover:text-white px-10 py-5 text-[10px] tracking-[0.25em] uppercase hover:bg-white hover:text-black transition-all duration-600"
           data-hover
         >
           Start a Project
           <motion.svg
             width="14" height="14" viewBox="0 0 14 14" fill="none"
-            className="group-hover:translate-x-1 transition-transform duration-300"
+            className="group-hover:translate-x-1 transition-transform duration-500"
           >
-            <path d="M1 7H13M13 7L7 1M13 7L7 13" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M1 7H13M13 7L7 1M13 7L7 13" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
           </motion.svg>
         </a>
       </motion.div>

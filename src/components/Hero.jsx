@@ -1,18 +1,18 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
-const HEADLINE_WORDS = ['Craft.', 'Vision.', 'Impact.'];
+const ease = [0.16, 1, 0.3, 1];
 
-function AnimatedWord({ word, delay }) {
+function SplitReveal({ children, delay = 0, className = '' }) {
   return (
     <span className="overflow-hidden inline-block leading-none">
       <motion.span
-        className="inline-block"
-        initial={{ y: '110%', skewY: 4 }}
-        animate={{ y: '0%', skewY: 0 }}
-        transition={{ duration: 1.1, delay, ease: [0.16, 1, 0.3, 1] }}
+        className={`inline-block ${className}`}
+        initial={{ y: '120%', rotate: 3 }}
+        animate={{ y: '0%', rotate: 0 }}
+        transition={{ duration: 1.2, delay, ease }}
       >
-        {word}
+        {children}
       </motion.span>
     </span>
   );
@@ -25,79 +25,104 @@ export default function Hero() {
     offset: ['start start', 'end start'],
   });
 
-  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
-  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
+  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '40%']);
+  const opacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
+  const lineScale = useTransform(scrollYProgress, [0, 0.5], [1, 0.3]);
 
   return (
     <section
       ref={containerRef}
       id="hero"
-      className="relative h-screen flex flex-col items-start justify-end px-8 md:px-16 pb-16 overflow-hidden"
+      className="relative h-screen flex flex-col justify-end px-6 md:px-12 lg:px-16 pb-12 md:pb-16 overflow-hidden"
     >
-      {/* Background ambient glow */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none"
-        style={{ scale }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 2 }}
-      >
+      {/* Ambient radial glow */}
+      <div className="absolute inset-0 pointer-events-none">
         <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full pointer-events-none"
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1200px] rounded-full"
           style={{
-            background: 'radial-gradient(circle, rgba(255,255,255,0.025) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(255,255,255,0.02) 0%, transparent 60%)',
           }}
         />
+      </div>
+
+      {/* Large decorative year */}
+      <motion.div
+        className="absolute top-1/2 right-6 md:right-16 -translate-y-1/2 pointer-events-none select-none"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 2, delay: 1.2 }}
+      >
+        <span className="text-[clamp(8rem,20vw,22rem)] font-black text-white/[0.015] leading-none tracking-[-0.05em] [writing-mode:vertical-lr]">
+          '24
+        </span>
       </motion.div>
 
-      {/* Scroll-parallax text block */}
-      <motion.div style={{ y: textY, opacity }} className="relative z-10 w-full">
+      {/* Main content */}
+      <motion.div style={{ y: textY, opacity }} className="relative z-10 w-full max-w-[90vw]">
         {/* Overline */}
-        <motion.p
-          className="text-[#555] text-xs tracking-[0.3em] uppercase mb-8 font-medium"
-          initial={{ opacity: 0, x: -20 }}
+        <motion.div
+          className="flex items-center gap-4 mb-8 md:mb-12"
+          initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 1, delay: 0.3, ease }}
         >
-          Creative Studio — Est. 2024
-        </motion.p>
+          <motion.span
+            className="w-8 md:w-12 h-px bg-white/20"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 1, delay: 0.5, ease }}
+            style={{ originX: 0 }}
+          />
+          <p className="text-white/30 text-[10px] md:text-[11px] tracking-[0.4em] uppercase font-medium">
+            Creative Studio — Est. 2024
+          </p>
+        </motion.div>
 
-        {/* Main headline */}
-        <h1 className="text-[clamp(3.5rem,10vw,10rem)] font-light leading-[0.92] tracking-[-0.04em] text-white mb-10">
-          {HEADLINE_WORDS.map((word, i) => (
-            <span key={word} className="block">
-              <AnimatedWord word={word} delay={0.4 + i * 0.12} />
-            </span>
-          ))}
+        {/* Headline */}
+        <h1 className="text-[clamp(3rem,11vw,12rem)] font-extralight leading-[0.88] tracking-[-0.05em] text-white mb-8 md:mb-14">
+          <span className="block">
+            <SplitReveal delay={0.5}>We</SplitReveal>{' '}
+            <SplitReveal delay={0.57}>design</SplitReveal>
+          </span>
+          <span className="block">
+            <SplitReveal delay={0.64} className="font-light italic text-white/60">
+              experiences
+            </SplitReveal>
+          </span>
+          <span className="block">
+            <SplitReveal delay={0.71}>that</SplitReveal>{' '}
+            <SplitReveal delay={0.78}>endure</SplitReveal>
+            <SplitReveal delay={0.85} className="text-white/20">.</SplitReveal>
+          </span>
         </h1>
 
-        {/* Subline row */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        {/* Bottom row */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
           <motion.p
-            className="max-w-sm text-[#666] text-sm leading-relaxed font-light"
-            initial={{ opacity: 0, y: 20 }}
+            className="max-w-sm text-white/25 text-[13px] leading-[1.8] font-light"
+            initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1, delay: 1, ease }}
           >
-            We design and build premium digital experiences for
-            brands that refuse to be ordinary.
+            Multidisciplinary studio crafting premium digital
+            identities and immersive brand worlds for those who
+            refuse the ordinary.
           </motion.p>
 
           <motion.div
-            className="flex items-center gap-6"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 1.05, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1, delay: 1.1, ease }}
           >
             <a
               href="#work"
-              className="group flex items-center gap-3 text-white text-xs tracking-[0.15em] uppercase"
+              className="group inline-flex items-center gap-4 text-white/50 hover:text-white text-[10px] tracking-[0.25em] uppercase transition-colors duration-500"
+              data-hover
             >
-              <span className="relative overflow-hidden h-px w-10 bg-white/30">
-                <span className="absolute inset-0 bg-white translate-x-[-101%] group-hover:translate-x-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+              <span className="relative overflow-hidden h-px w-10 bg-white/15">
+                <span className="absolute inset-0 bg-white translate-x-[-101%] group-hover:translate-x-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]" />
               </span>
-              View Work
+              Explore Work
             </a>
           </motion.div>
         </div>
@@ -105,25 +130,27 @@ export default function Hero() {
 
       {/* Scroll indicator */}
       <motion.div
-        className="absolute right-8 md:right-16 bottom-16 flex flex-col items-center gap-2"
+        className="absolute right-6 md:right-12 lg:right-16 bottom-12 md:bottom-16 flex flex-col items-center gap-3"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.8 }}
+        transition={{ delay: 1.5, duration: 1 }}
       >
-        <span className="text-[#444] text-[10px] tracking-[0.2em] uppercase [writing-mode:vertical-lr]">Scroll</span>
+        <span className="text-white/15 text-[9px] tracking-[0.25em] uppercase [writing-mode:vertical-lr]">
+          Scroll
+        </span>
         <motion.div
-          className="w-px h-12 bg-gradient-to-b from-white/40 to-transparent"
-          animate={{ scaleY: [1, 0.5, 1], opacity: [0.4, 0.8, 0.4] }}
-          transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+          className="w-px h-16 bg-gradient-to-b from-white/20 to-transparent origin-top"
+          animate={{ scaleY: [1, 0.4, 1], opacity: [0.3, 0.7, 0.3] }}
+          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         />
       </motion.div>
 
-      {/* Bottom border line */}
+      {/* Bottom border */}
       <motion.div
-        className="absolute bottom-0 left-0 right-0 h-px bg-[#1A1A1A]"
+        className="absolute bottom-0 left-0 right-0 h-px bg-white/[0.06]"
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
-        transition={{ delay: 1.2, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ delay: 1.3, duration: 1.2, ease }}
         style={{ originX: 0 }}
       />
     </section>

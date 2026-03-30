@@ -1,27 +1,33 @@
 import { motion } from 'framer-motion';
 
 const items = [
-  'Brand Identity', 'Web Experiences', 'Motion Design', 'Art Direction',
-  'Digital Strategy', 'Editorial', 'Packaging', 'UI/UX',
+  'Brand Identity',
+  'Web Experiences',
+  'Motion Design',
+  'Art Direction',
+  'Digital Strategy',
+  'Editorial',
+  'Packaging',
+  'UI / UX',
 ];
 
 export default function Marquee() {
-  const doubledItems = [...items, ...items];
+  const doubled = [...items, ...items];
 
   return (
-    <div className="py-8 border-y border-[#1A1A1A] overflow-hidden bg-black">
+    <div className="py-6 border-y border-white/[0.04] overflow-hidden bg-black">
       <motion.div
-        className="flex gap-16 whitespace-nowrap"
+        className="flex whitespace-nowrap"
         animate={{ x: ['0%', '-50%'] }}
-        transition={{ duration: 20, ease: 'linear', repeat: Infinity }}
+        transition={{ duration: 30, ease: 'linear', repeat: Infinity }}
       >
-        {doubledItems.map((item, i) => (
+        {doubled.map((item, i) => (
           <span
             key={i}
-            className="text-xs tracking-[0.25em] uppercase text-[#333] font-medium flex items-center gap-16"
+            className="text-[10px] tracking-[0.3em] uppercase text-white/10 font-medium flex items-center shrink-0"
           >
-            {item}
-            <span className="text-[#222] mx-0">✦</span>
+            <span className="px-8 md:px-12">{item}</span>
+            <span className="text-white/5 text-[6px]">&#9670;</span>
           </span>
         ))}
       </motion.div>
